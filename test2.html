@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Referral Trail – Gold Rush</title>
+  <style>
+    /* Background: change trail-map.jpg to your image file name */
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #222 url("trail-map.jpg") center/cover fixed no-repeat;
+      color: #222;
+    }
+    header {
+       background: rgba(2, 54, 27, 0.6); /* translucent green */
+  backdrop-filter: blur(6px);       /* makes the background softly blur behind */
+  color: #facc15;
+  padding: 14px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #4ade80;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    header h1 {
+      font-size: 20px;
+      margin: 0;
+    }
+    header small {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    main {
+      background: rgba(247, 245, 238, 0.94);
+      max-width: 1100px;
+      margin: 16px auto 24px;
+      padding: 16px 20px 32px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    h2 {
+      margin-top: 24px;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+    .flex {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      padding: 12px 14px;
+      flex: 1;
+      min-width: 260px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th {
+      background: #f0e3d0;
+    }
+    tr:nth-child(even) td {
+      background: #faf7f0;
+    }
+
+    .progress-row {
+      margin-top: 10px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .progress-bar {
+      position: relative;
+      background: #e3d7c5;
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, #fbbf24, #f97316);
+      height: 100%;
+      width: 0%;
+      transition: width 0.4s ease-out;
+    }
+    .wagon {
+      position: absolute;
+      top: -6px;
+      font-size: 16px;
+      transition: left 0.4s ease-out;
+    }
+    .checkpoint-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-top: 4px;
+      color: #555;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #e5f6ff;
+      color: #0369a1;
+      margin-right: 4px;
+      margin-top: 2px;
+    }
+    .badge-river {
+      background: #d1fae5;
+      color: #047857;
+    }
+    .badge-oregon {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+    .form-row label {
+      font-size: 13px;
+    }
+    input[type="number"], input[type="date"], select, input[type="text"] {
+      padding: 4px 6px;
+      font-size: 13px;
+      border-radius: 4px;
+      border: 1px solid #d4c4aa;
+      min-width: 90px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 4px 6px;
+      font-size: 13px;
+      border-radius: 4px;
+      border: 1px solid #d4c4aa;
+      resize: vertical;
+    }
+    button {
+      padding: 6px 10px;
+      font-size: 13px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: #10b981;
+      color: #fff;
+    }
+    button.secondary {
+      background: #4b5563;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    .small {
+      font-size: 12px;
+      color: #555;
+    }
+    .event-banner {
+      background: #fef3c7;
+      border: 1px solid #fbbf24;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .event-title {
+      font-weight: 600;
+      color: #92400e;
+    }
+    .log-table {
+      max-height: 260px;
+      overflow-y: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .tag {
+      font-size: 10px;
+      padding: 1px 4px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      margin-right: 2px;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Referral Trail – Gold Rush</h1>
+    <small>Oregon Trail • 2,170 miles • Arrive by Jan 24</small>
+  </div>
+  <div style="text-align:right;">
+  <div style="font-size:18px; font-weight:700; color:#facc15; text-shadow:0 0 8px #4ade80;">
+    🧙‍♂️ Town Merchant: Clint
+  </div>
+  <div class="small" style="color:#bbf7d0;">Digital tracker • Physical board for full gameplay</div>
+</div>
+</header>
+
+<main>
+  <!-- Wheel -->
+  <section>
+    <div class="event-banner">
+      <div>
+        <div class="event-title">Wheel of Good &amp; Bad Events</div>
+        <div class="small">
+          Each player spins once per day. You still follow the house rules:
+          diseases / broken wheel require medicine or a qualifying conversation that day.
+        </div>
+      </div>
+      <div>
+        <label class="small">
+          Player to spin:
+          <!-- HARD-CODED players so the dropdown always has values -->
+          <select id="wheelPlayer">
+            <option value="val">Valeria (Teller)</option>
+            <option value="jacob">Jacob (Teller)</option>
+            <option value="tris">Tristhan (Teller)</option>
+            <option value="jeff">Jeff (MSR)</option>
+            <option value="brand">Brandon (LA)</option>
+            <option value="ash">Ashley (LA)</option>
+          </select>
+        </label>
+        <button id="spinButton">🎡 Spin</button>
+        <div class="small" id="wheelInfo"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trail / leaderboard -->
+  <section class="flex">
+    <div class="card">
+      <h2>Trail Progress</h2>
+      <div class="small">
+        Rivers at 500, 1,100, 1,700 • Oregon at 2,170 miles.
+      </div>
+      <div id="trailContainer"></div>
+    </div>
+    <div class="card">
+      <h2>Leaderboard</h2>
+      <div class="small">Miles include wheel events &amp; bonuses.</div>
+      <table id="leaderboardTable">
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>Role</th>
+            <th>Miles</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- New entry + log -->
+  <section class="flex">
+    <div class="card" style="flex:1.1;">
+      <h2>Log Referral / Action</h2>
+      <form id="entryForm">
+        <div class="form-row">
+          <label>Date:
+            <input type="date" id="entryDate" required>
+          </label>
+          <label>Player:
+            <!-- HARD-CODED players here too -->
+            <select id="entryPlayer" required>
+              <option value="val">Valeria (Teller)</option>
+              <option value="jacob">Jacob (Teller)</option>
+              <option value="tris">Tristhan (Teller)</option>
+              <option value="jeff">Jeff (MSR)</option>
+              <option value="brand">Brandon (LA)</option>
+              <option value="ash">Ashley (LA)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>Template:
+            <!-- HARD-CODED templates, all using the miles you gave me -->
+            <select id="templateSelect">
+              <option value="custom">-- Custom (type miles) --</option>
+              <option value="vi_convo">VI convo (50)</option>
+              <option value="vi_booked">VI booked (50)</option>
+              <option value="vis_convo">VIS convo (75)</option>
+              <option value="vis_booked">VIS booked (75)</option>
+              <option value="auto_convo">Auto loan convo (50)</option>
+              <option value="auto_booked">Auto loan booked (50)</option>
+              <option value="visa10_convo">Visa $10 tier convo (50)</option>
+              <option value="visa10_booked">Visa $10 tier booked (50)</option>
+              <option value="visa5_convo">Visa $5 tier convo (25)</option>
+              <option value="visa5_booked">Visa $5 tier booked (25)</option>
+              <option value="jeff_visa_convo">Jeff Visa convo (50)</option>
+              <option value="jeff_visa_booked">Jeff Visa booked (75)</option>
+              <option value="re_convo">Real Estate convo (100)</option>
+              <option value="re_booked">Real Estate booked (100)</option>
+              <option value="he_convo">Home Equity convo (75)</option>
+              <option value="he_booked">Home Equity booked (75)</option>
+              <option value="survey75">New member survey (75)</option>
+              <option value="recap_app">Auto Recapture app (50)</option>
+              <option value="recap_booked">Auto Recapture booked (50)</option>
+              <option value="recap_gap">GAP coverage (25)</option>
+              <option value="loan_app">Loan app (50)</option>
+              <option value="loan_booked">Loan booked (50)</option>
+              <option value="warranty">Warranty (50)</option>
+              <option value="pp25">Payment Protection (25)</option>
+              <option value="pp50">Payment Protection (50)</option>
+              <option value="pp75">Payment Protection (75)</option>
+              <option value="heloc_bonus">HELOC bonus (20)</option>
+              <option value="sat_review">10/10 satisfaction review (25)</option>
+              <option value="google_review">Google review (25)</option>
+            </select>
+          </label>
+          <label>Miles:
+            <input type="number" id="entryMiles" required step="1" min="0">
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>Description:
+            <input type="text" id="entryDescInput"
+                   placeholder="e.g. VI convo, Visa booked, Auto Recapture app">
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label><input type="checkbox" id="tagConvo"> Convo</label>
+          <label><input type="checkbox" id="tagReferral"> Referral</label>
+          <label><input type="checkbox" id="tagBooked"> Booked</label>
+          <span class="small">(You use these tags for your own rules.)</span>
+        </div>
+
+        <div class="form-row">
+          <label>Notes:</label>
+          <textarea id="entryNotes"
+            placeholder="Optional: HELOC +20, 10/10 review, Google review, etc."></textarea>
+        </div>
+
+        <div class="form-row">
+          <button type="submit">+ Add Entry</button>
+          <button type="button" class="secondary" id="resetButton">Reset All Data</button>
+        </div>
+
+        <div class="small">
+          👉 Template fills in miles, but you can always override the number box.
+        </div>
+      </form>
+    </div>
+
+    <div class="card" style="flex:1;">
+      <h2>Action Log</h2>
+      <div class="log-table">
+        <table id="logTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Player</th>
+              <th>Miles</th>
+              <th>Tags</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="small" style="margin-top:6px;">
+        Data is saved only in this browser (localStorage). "Reset All Data" wipes it.
+      </div>
+    </div>
+  </section>
+
+<script>
+  // Basic config
+  const TOTAL_MILES = 2170;
+  const PLAYERS = [
+    { id: 'val',   name: 'Valeria',  role: 'Teller',  icon: '🛻' },
+    { id: 'jacob', name: 'Jacob',    role: 'Teller',  icon: '🚙' },
+    { id: 'tris',  name: 'Tristhan', role: 'Teller',  icon: '🚐' },
+    { id: 'jeff',  name: 'Jeff',     role: 'MSR',     icon: '🚗' },
+    { id: 'brand', name: 'Brandon',  role: 'LA',      icon: '🚚' },
+    { id: 'ash',   name: 'Ashley',   role: 'LA',      icon: '🚎' }
+  ];
+
+  // Template miles lookup (same ids as in the template dropdown)
+  const TEMPLATE_MILES = {
+    vi_convo: 50, vi_booked: 50,
+    vis_convo: 75, vis_booked: 75,
+    auto_convo: 50, auto_booked: 50,
+    visa10_convo: 50, visa10_booked: 50,
+    visa5_convo: 25, visa5_booked: 25,
+    jeff_visa_convo: 50, jeff_visa_booked: 75,
+    re_convo: 100, re_booked: 100,
+    he_convo: 75, he_booked: 75,
+    survey75: 75,
+    recap_app: 50, recap_booked: 50, recap_gap: 25,
+    loan_app: 50, loan_booked: 50,
+    warranty: 50,
+    pp25: 25, pp50: 50, pp75: 75,
+    heloc_bonus: 20,
+    sat_review: 25, google_review: 25
+  };
+
+  // Wheel events (simple: each one just adds/subtracts miles; you still follow your extra rules)
+  const WHEEL_EVENTS = [
+    { id: 'medicine', label: 'Find Medicine', miles: 0, desc: 'You gained Medicine (use for diseases per house rules).' },
+    { id: 'spare', label: 'Find Spare Parts', miles: 0, desc: 'You gained Spare Parts (use for broken wheel per house rules).' },
+    { id: 'shortcut', label: 'Short Cut', miles: 25, desc: '+25 miles!' },
+    { id: 'disease1', label: 'Disease (mild)', miles: -10, desc: '-10 miles (unless your house rules cancel it).' },
+    { id: 'disease2', label: 'Disease (harsh)', miles: -25, desc: '-25 miles (unless your house rules cancel it).' },
+    { id: 'brokenWheel', label: 'Broken Wheel', miles: -20, desc: '-20 miles (unless you cancel it).' },
+    { id: 'blizzard', label: 'Blizzard', miles: -25, desc: '-25 miles.' }
+  ];
+
+  const STORAGE_KEY = "referralTrail_simple_v1";
+
+  let state = { entries: [], lastId: 0 };
+
+  function loadState() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try { state = JSON.parse(raw); }
+      catch { state = { entries: [], lastId: 0 }; }
+    }
+    if (!state.entries) state.entries = [];
+  }
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function addEntry(entry) {
+    state.lastId += 1;
+    entry.id = state.lastId;
+    state.entries.unshift(entry); // newest on top
+    saveState();
+    renderAll();
+  }
+
+  function computeTotals() {
+    const totals = {};
+    PLAYERS.forEach(p => { totals[p.id] = 0; });
+    state.entries.forEach(e => {
+      if (totals.hasOwnProperty(e.playerId)) {
+        totals[e.playerId] += Number(e.miles) || 0;
+      }
+    });
+    return totals;
+  }
+
+  function renderTrail() {
+    const container = document.getElementById('trailContainer');
+    container.innerHTML = '';
+    const totals = computeTotals();
+
+    PLAYERS.forEach(p => {
+      const miles = totals[p.id] || 0;
+      const percent = Math.min(100, (miles / TOTAL_MILES) * 100);
+
+      const row = document.createElement('div');
+      row.className = 'progress-row';
+
+      const header = document.createElement('div');
+      header.className = 'progress-header';
+      header.innerHTML = `<div>${p.name} – ${miles.toFixed(0)} miles</div><div>${p.role}</div>`;
+
+      const bar = document.createElement('div');
+      bar.className = 'progress-bar';
+
+      const fill = document.createElement('div');
+      fill.className = 'progress-fill';
+      fill.style.width = percent + '%';
+      bar.appendChild(fill);
+
+      const wagon = document.createElement('div');
+      wagon.className = 'wagon';
+      wagon.textContent = p.icon;
+      wagon.style.left = `calc(${percent}% - 10px)`;
+      bar.appendChild(wagon);
+
+      const labels = document.createElement('div');
+      labels.className = 'checkpoint-labels';
+      labels.innerHTML = '<span>0</span><span>R1</span><span>R2</span><span>R3</span><span>Oregon</span>';
+
+      row.appendChild(header);
+      row.appendChild(bar);
+      row.appendChild(labels);
+      container.appendChild(row);
+    });
+  }
+
+  function renderLeaderboard() {
+    const tbody = document.querySelector('#leaderboardTable tbody');
+    tbody.innerHTML = '';
+    const totals = computeTotals();
+    const rows = PLAYERS.map(p => ({
+      id: p.id, name: p.name, role: p.role, miles: totals[p.id] || 0
+    })).sort((a,b) => b.miles - a.miles);
+
+    rows.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.name}</td><td>${r.role}</td><td>${r.miles.toFixed(0)}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderLog() {
+    const tbody = document.querySelector('#logTable tbody');
+    tbody.innerHTML = '';
+    state.entries.forEach(e => {
+      const player = PLAYERS.find(p => p.id === e.playerId);
+      const name = player ? player.name : e.playerId;
+      const tagsHtml = (e.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        `<td>${e.date}</td><td>${name}</td><td>${Number(e.miles).toFixed(0)}</td><td>${tagsHtml}</td><td>${e.desc || ''}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderWheelInfo(lastText) {
+    const el = document.getElementById('wheelInfo');
+    if (lastText) el.textContent = lastText;
+  }
+
+  function renderAll() {
+    renderTrail();
+    renderLeaderboard();
+    renderLog();
+  }
+
+  // --- init ---
+  loadState();
+  // default date = today
+  const todayStr = new Date().toISOString().slice(0,10);
+  document.getElementById('entryDate').value = todayStr;
+
+  renderAll();
+
+  // template change -> fill miles
+  document.getElementById('templateSelect').addEventListener('change', function() {
+    const id = this.value;
+    if (id === 'custom') return;
+    const miles = TEMPLATE_MILES[id];
+    if (miles != null) {
+      document.getElementById('entryMiles').value = miles;
+    }
+  });
+
+  // add entry
+  document.getElementById('entryForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const date = document.getElementById('entryDate').value || todayStr;
+    const playerId = document.getElementById('entryPlayer').value;
+    const miles = Number(document.getElementById('entryMiles').value || 0);
+    const descInput = document.getElementById('entryDescInput').value.trim();
+    const notes = document.getElementById('entryNotes').value.trim();
+    const tags = [];
+    if (document.getElementById('tagConvo').checked) tags.push('convo');
+    if (document.getElementById('tagReferral').checked) tags.push('referral');
+    if (document.getElementById('tagBooked').checked) tags.push('booked');
+    if (!playerId || isNaN(miles)) return;
+    const desc = descInput || notes;
+    addEntry({ date, playerId, miles, tags, desc });
+
+    // reset some fields
+    document.getElementById('entryMiles').value = '';
+    document.getElementById('entryDescInput').value = '';
+    document.getElementById('entryNotes').value = '';
+    document.getElementById('tagConvo').checked = false;
+    document.getElementById('tagReferral').checked = false;
+    document.getElementById('tagBooked').checked = false;
+  });
+
+  // reset
+  document.getElementById('resetButton').addEventListener('click', function() {
+    if (!confirm('Reset all data for this browser?')) return;
+    state = { entries: [], lastId: 0 };
+    saveState();
+    renderAll();
+    renderWheelInfo('');
+  });
+
+  // wheel spin
+  document.getElementById('spinButton').addEventListener('click', function() {
+    const playerId = document.getElementById('wheelPlayer').value;
+    if (!playerId) return;
+    const player = PLAYERS.find(p => p.id === playerId);
+    const date = todayStr;
+
+    const idx = Math.floor(Math.random() * WHEEL_EVENTS.length);
+    const ev = WHEEL_EVENTS[idx];
+
+    // Apply miles change (0 for some events)
+    if (ev.miles !== 0) {
+      addEntry({
+        date,
+        playerId,
+        miles: ev.miles,
+        tags: ['wheel'],
+        desc: 'Wheel: ' + ev.label + ' (' + ev.miles + ' miles)'
+      });
+    } else {
+      // Just log the event as 0 miles
+      addEntry({
+        date,
+        playerId,
+        miles: 0,
+        tags: ['wheel'],
+        desc: 'Wheel: ' + ev.label
+      });
+    }
+
+    renderWheelInfo(`Last spin: ${player.name} → ${ev.label}`);
+    alert(`Wheel result for ${player.name}:\n${ev.label}\n\n${ev.desc}`);
+  });
+</script>
+
+</main>
+</body>
+</html>
