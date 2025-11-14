@@ -14,14 +14,14 @@
     }
     header {
        background: rgba(2, 54, 27, 0.6); /* translucent green */
-  backdrop-filter: blur(6px);       /* makes the background softly blur behind */
-  color: #facc15;
-  padding: 14px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 2px solid #4ade80;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+       backdrop-filter: blur(6px);       /* makes the background softly blur behind */
+       color: #facc15;
+       padding: 14px 20px;
+       display: flex;
+       justify-content: space-between;
+       align-items: center;
+       border-bottom: 2px solid #4ade80;
+       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
     header h1 {
       font-size: 20px;
@@ -212,11 +212,11 @@
     <small>Oregon Trail • 2,170 miles • Arrive by Jan 24</small>
   </div>
   <div style="text-align:right;">
-  <div style="font-size:18px; font-weight:700; color:#facc15; text-shadow:0 0 8px #4ade80;">
-    🧙‍♂️ Town Merchant: Clint
+    <div style="font-size:18px; font-weight:700; color:#facc15; text-shadow:0 0 8px #4ade80;">
+      🧙‍♂️ Town Merchant: Clint
+    </div>
+    <div class="small" style="color:#bbf7d0;">Digital tracker • Physical board for full gameplay</div>
   </div>
-  <div class="small" style="color:#bbf7d0;">Digital tracker • Physical board for full gameplay</div>
-</div>
 </header>
 
 <main>
@@ -402,6 +402,21 @@
     { id: 'ash',   name: 'Ashley',   role: 'LA',      icon: '🚎' }
   ];
 
+  // ✅ PLAYER STATUS (diseased / wheelBroken)
+  const PLAYER_STATUS = {};
+  PLAYERS.forEach(p => {
+    PLAYER_STATUS[p.id] = { diseased: false, wheelBroken: false };
+  });
+
+  function getStatusText(playerId) {
+    const st = PLAYER_STATUS[playerId] || { diseased: false, wheelBroken: false };
+    const parts = [];
+    if (st.diseased) parts.push('😷 Diseased');
+    if (st.wheelBroken) parts.push('⚙️ Wheel Broken');
+    if (!parts.length) parts.push('✅ Healthy');
+    return parts.join(' • ');
+  }
+
   // Template miles lookup (same ids as in the template dropdown)
   const TEMPLATE_MILES = {
     vi_convo: 50, vi_booked: 50,
@@ -421,15 +436,50 @@
     sat_review: 25, google_review: 25
   };
 
-  // Wheel events (simple: each one just adds/subtracts miles; you still follow your extra rules)
+  // Wheel events: diseases & broken wheel are 0 miles; only Blizzard is negative
   const WHEEL_EVENTS = [
-    { id: 'medicine', label: 'Find Medicine', miles: 0, desc: 'You gained Medicine (use for diseases per house rules).' },
-    { id: 'spare', label: 'Find Spare Parts', miles: 0, desc: 'You gained Spare Parts (use for broken wheel per house rules).' },
-    { id: 'shortcut', label: 'Short Cut', miles: 25, desc: '+25 miles!' },
-    { id: 'disease1', label: 'Disease (mild)', miles: -10, desc: '-10 miles (unless your house rules cancel it).' },
-    { id: 'disease2', label: 'Disease (harsh)', miles: -25, desc: '-25 miles (unless your house rules cancel it).' },
-    { id: 'brokenWheel', label: 'Broken Wheel', miles: -20, desc: '-20 miles (unless you cancel it).' },
-    { id: 'blizzard', label: 'Blizzard', miles: -25, desc: '-25 miles.' }
+    {
+      id: 'medicine',
+      label: 'Find Medicine',
+      miles: 0,
+      desc: 'You found medicine — use it to cure diseases according to house rules.'
+    },
+    {
+      id: 'spare',
+      label: 'Find Spare Parts',
+      miles: 0,
+      desc: 'You found spare parts — use them to fix a broken wheel according to house rules.'
+    },
+    {
+      id: 'shortcut',
+      label: 'Short Cut',
+      miles: 25,
+      desc: 'You discovered a shortcut! +25 miles.'
+    },
+    {
+      id: 'disease1',
+      label: 'Mild Disease',
+      miles: 0,
+      desc: 'You got sick. You can’t move forward until you cure it with medicine or a qualifying conversation/referral/booked (per house rules).'
+    },
+    {
+      id: 'disease2',
+      label: 'Severe Disease',
+      miles: 0,
+      desc: 'A bad illness hits. You can’t move forward until you cure it with medicine or a qualifying conversation/referral/booked (per house rules).'
+    },
+    {
+      id: 'brokenWheel',
+      label: 'Broken Wheel',
+      miles: 0,
+      desc: 'Your wagon wheel broke. You can’t move forward until you fix it with spare parts or a qualifying conversation/referral/booked (per house rules).'
+    },
+    {
+      id: 'blizzard',
+      label: 'Blizzard',
+      miles: -25,
+      desc: 'A blizzard hits! -25 miles.'
+    }
   ];
 
   const STORAGE_KEY = "referralTrail_simple_v1";
@@ -475,13 +525,15 @@
     PLAYERS.forEach(p => {
       const miles = totals[p.id] || 0;
       const percent = Math.min(100, (miles / TOTAL_MILES) * 100);
+      const statusText = getStatusText(p.id);
 
       const row = document.createElement('div');
       row.className = 'progress-row';
 
       const header = document.createElement('div');
       header.className = 'progress-header';
-      header.innerHTML = `<div>${p.name} – ${miles.toFixed(0)} miles</div><div>${p.role}</div>`;
+      header.innerHTML =
+        `<div>${p.name} – ${miles.toFixed(0)} miles</div><div>${p.role} • ${statusText}</div>`;
 
       const bar = document.createElement('div');
       bar.className = 'progress-bar';
@@ -595,6 +647,10 @@
   document.getElementById('resetButton').addEventListener('click', function() {
     if (!confirm('Reset all data for this browser?')) return;
     state = { entries: [], lastId: 0 };
+    PLAYERS.forEach(p => {
+      PLAYER_STATUS[p.id].diseased = false;
+      PLAYER_STATUS[p.id].wheelBroken = false;
+    });
     saveState();
     renderAll();
     renderWheelInfo('');
@@ -610,7 +666,19 @@
     const idx = Math.floor(Math.random() * WHEEL_EVENTS.length);
     const ev = WHEEL_EVENTS[idx];
 
-    // Apply miles change (0 for some events)
+    // 🔁 UPDATE STATUS BASED ON EVENT
+    const st = PLAYER_STATUS[playerId];
+    if (ev.id === 'disease1' || ev.id === 'disease2') {
+      st.diseased = true;
+    } else if (ev.id === 'brokenWheel') {
+      st.wheelBroken = true;
+    } else if (ev.id === 'medicine') {
+      st.diseased = false;
+    } else if (ev.id === 'spare') {
+      st.wheelBroken = false;
+    }
+
+    // Apply miles change (0 for most, -25 for Blizzard, +25 for Shortcut)
     if (ev.miles !== 0) {
       addEntry({
         date,
@@ -638,3 +706,4 @@
 </main>
 </body>
 </html>
+
